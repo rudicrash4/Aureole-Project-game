@@ -1,0 +1,82 @@
+{
+ "schemaVersion": 1,
+ "type": "scene",
+ "id": "player_platform_test",
+ "name": "Platform Test",
+ "spawn": {
+  "x": -6,
+  "y": 0.1
+ },
+ "bounds": {
+  "minX": -16,
+  "maxX": 16,
+  "minY": -3,
+  "maxY": 16
+ },
+ "killY": -10,
+ "platforms": [
+  {
+   "id": "ground",
+   "x": 0,
+   "y": -1,
+   "w": 30,
+   "h": 2,
+   "rotation": 0,
+   "kind": "solid"
+  },
+  {
+   "id": "wall_left",
+   "x": -15.5,
+   "y": 5,
+   "w": 1,
+   "h": 10,
+   "rotation": 0,
+   "kind": "solid"
+  },
+  {
+   "id": "wall_right",
+   "x": 15.5,
+   "y": 5,
+   "w": 1,
+   "h": 10,
+   "rotation": 0,
+   "kind": "solid"
+  },
+  {
+   "id": "step",
+   "x": -1.5,
+   "y": 1.6,
+   "w": 4,
+   "h": 0.5,
+   "rotation": 0,
+   "kind": "oneway"
+  },
+  {
+   "id": "mid",
+   "x": 4,
+   "y": 3.4,
+   "w": 4,
+   "h": 0.5,
+   "rotation": 0,
+   "kind": "solid"
+  },
+  {
+   "id": "high",
+   "x": -3,
+   "y": 5.6,
+   "w": 4,
+   "h": 0.4,
+   "rotation": 0,
+   "kind": "oneway"
+  },
+  {
+   "id": "ramp",
+   "x": 10,
+   "y": 0.5,
+   "w": 5,
+   "h": 0.4,
+   "rotation": 0.3,
+   "kind": "solid"
+  }
+ ]
+}

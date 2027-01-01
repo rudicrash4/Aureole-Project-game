@@ -1,0 +1,20 @@
+{
+ "schemaVersion": 1,
+ "engineVersion": "0.1.0",
+ "assets": [
+  {
+   "id": "sample_player",
+   "type": "character",
+   "path": "characters/sample_player/character.json",
+   "dependencies": [
+    "characters/sample_player/textures/atlas.png"
+   ]
+  },
+  {
+   "id": "player_platform_test",
+   "type": "scene",
+   "path": "scenes/player_platform_test/scene.json",
+   "dependencies": []
+  }
+ ]
+}
