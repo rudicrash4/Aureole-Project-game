@@ -1,383 +1,374 @@
-# Aureole Project — Game & Engine Technical Design Document
+# Aureole Project — Game Runtime & Playable Prototype TDD
 
 **Repository:** https://github.com/rudicrash4/Aureole-Project-game  
-**Document:** Game and Engine Technical Design Document  
-**Project identity:** Aureole Project  
-**Target:** Mobile-first HTML5 game, playable in Android browser  
-**Status:** Product and implementation specification
+**Project:** Aureole Project  
+**Document:** Game Runtime and Playable Prototype Technical Design  
+**Target:** Mobile-first HTML5, Android touchscreen  
+**Status:** Authoritative implementation brief
 
 ---
 
-## 1. Mission
+## 1. Purpose and delivery expectation
 
-Aureole Project is a mobile-first, 2D action platform arena game prototype. Its gameplay direction takes inspiration from the fast movement, aiming, aerial control, and compact arena flow of Mini Militia. Its character presentation and broader visual mood may take inspiration from the bright anime-styled presentation of Blue Archive, while all shipped characters, names, artwork, maps, UI, and sounds must be original or properly licensed.
+Aureole Project is a mobile-first 2D character-platform prototype. Its immediate purpose is to establish a responsive, reliable player controller and a working character runtime on a small platform test environment.
 
-This repository is not only an engine demonstration. It must contain a complete, playable prototype built on the engine: a player character, a test arena, movement, aiming, fictional combat interactions, aerial movement, bots, HUD, menus, pause/restart, and mobile touch controls.
+This repository must contain **both the engine/runtime and a playable prototype that uses it**. An engine shell, architecture-only commit, static mockup, or isolated control demo is not a completed result.
 
-The engine and the prototype game are one deliverable. A technically impressive engine with no playable game is not a successful result.
+The coding agent is responsible for inspecting the repository, choosing the implementation strategy, planning its own work, implementing the complete deliverable, testing it, and documenting decisions. The agent must not ask the user to manage implementation phases and must not deliver a sequence of phase-based placeholders. Internal task ordering is unrestricted; the required outcome is one coherent, working prototype.
 
-## 2. Non-negotiable implementation instructions
+## 2. Exact prototype scope
 
-The coding agent must:
+### Included now
 
-- Inspect the entire existing repository before changing it.
-- Preserve useful existing work and licenses. Do not assume the repository is empty.
-- Independently analyze requirements, choose an appropriate architecture and implementation order, and execute the work.
-- Do not organize the work into user-facing numbered phases or stop after producing a plan, scaffold, engine shell, mock UI, or placeholder-only demo.
-- Deliver a coherent, runnable prototype in this repository. Make reasonable decisions for unspecified details and document those decisions.
-- Use working implementations rather than controls that merely look interactive.
-- Keep the game usable on Android touchscreens in portrait and landscape where practical; choose and document the primary gameplay orientation. Prefer landscape for arena gameplay unless repository evidence indicates otherwise.
-- Optimize for mid-range and low-end Android devices, including devices comparable to an OPPO A18.
-- Do not require a desktop, native IDE, keyboard, or mouse for normal gameplay.
-- Run available tests, lint, build, and browser checks. Fix errors rather than reporting them as acceptable.
-- Update README and technical documentation whenever architecture, controls, asset formats, or build instructions change.
-- Do not claim that something was tested on a physical phone unless it actually was.
+- A working 2D runtime.
+- One controllable player character.
+- Mesh-based skeletal character rendering and animation support.
+- Touchscreen-first virtual controls.
+- Responsive player movement.
+- Jumping and momentum-based aerial movement.
+- Gravity, thrust, air control, and landing behavior.
+- Facing direction and visual aim/look direction.
+- A small test environment made from ground, walls, and simple platforms.
+- Reliable collision between the player and the test environment.
+- A camera that follows the player.
+- Minimal in-game control feedback and a reset/restart capability.
+- Debug visualization for collision, skeleton, velocity, and player state.
+- A sample character and sample platform test scene so the prototype works immediately after launch.
+- Automated checks, build/deployment configuration, and clear documentation.
 
-The agent may internally sequence tasks as needed. The prohibition is against artificial phase-based delivery and stopping at an incomplete intermediate milestone.
+### Explicitly deferred
 
-## 3. Product definition
+Do not spend the current implementation budget on:
 
-### 3.1 Prototype experience
+- Full maps, level editor, large environments, or world streaming.
+- Main-menu systems, progression, inventory, account systems, or extensive HUD.
+- Multiplayer, matchmaking, online services, or networking.
+- Bots, teams, match rules, combat, damage, or weapon systems.
+- Large character/equipment catalogues.
+- Audio production, complex visual effects, or cosmetic systems.
 
-A player should be able to:
+Keep the architecture extensible enough to add these later, but do not build them now. The current game screen may be a clean test scene with only the controls and essential debug/status information.
 
-1. Open the game URL on an Android browser.
-2. Reach a responsive title screen.
-3. Start a local offline match.
-4. Enter a compact arena with a controllable character.
-5. Move, jump, aim, activate aerial thrust, and use a fictional game ability or equipment action through touch controls.
-6. Encounter simple bots that move and interact with the player.
-7. See clear feedback for health, match state, cooldowns, and important actions.
-8. Pause, resume, restart, and return to the menu.
-9. Complete a short match loop with a clear result screen.
+## 3. Product and platform requirements
 
-The prototype must be fun enough to test the core movement and aiming loop. It does not need online multiplayer, a large campaign, progression economy, or a large content catalogue.
+- Primary device: Android phone using a modern mobile browser.
+- Primary input: touchscreen; keyboard and mouse may exist only as development fallbacks.
+- Primary orientation: landscape, unless repository evidence gives a strong reason otherwise.
+- Must adapt to different phone aspect ratios and safe-area insets.
+- Must not require a PC, keyboard, mouse, native application, or backend to play.
+- Must work as a static web deployment, preferably GitHub Pages.
+- Must be lightweight enough for low-end Android hardware, including devices comparable to an OPPO A18.
+- Do not claim physical-device testing unless it has actually been performed.
 
-### 3.2 Core design pillars
+## 4. Technology and architecture
 
-- Responsive and readable touchscreen controls.
-- Momentum-based movement and aerial control.
-- Clear aiming and facing direction.
-- Mesh-based skeletal character animation.
-- Compact arenas with understandable collision.
-- A clear separation between simulation, rendering, input, animation, and UI.
-- Stable performance on mobile hardware.
-- Offline-first operation after the game files are available.
-
-### 3.3 Inspiration boundaries
-
-Mini Militia is a gameplay reference, not an asset or code source. Blue Archive is a visual and character-presentation reference, not an asset source. Do not copy proprietary characters, logos, maps, UI layouts, sounds, or code. Build an original identity for Aureole Project.
-
-## 4. Platform and technology direction
-
-Use a browser-based stack that can be hosted as a static site, preferably GitHub Pages.
+Inspect the existing repository before choosing or changing tools. Prefer a small, maintainable browser stack.
 
 Expected direction:
 
-- JavaScript or TypeScript; prefer TypeScript if it does not add unnecessary complexity.
+- TypeScript or JavaScript.
 - Three.js for rendering.
-- HTML and CSS for menus, HUD, accessibility, and touch overlays.
-- A 2D orthographic camera and a 2D world coordinate system.
-- A deterministic or fixed-timestep simulation loop.
-- A suitable 2D collision/physics implementation. Evaluate a maintained library such as Rapier 2D, Matter.js, or a small custom solver. Choose based on mobile bundle size, stability, collision needs, and integration cost; document the decision.
-- Vite or another lightweight build tool if useful.
-- No mandatory server for the initial offline prototype.
+- Orthographic camera and a 2D world coordinate system.
+- HTML/CSS for the touch-control overlay and minimal status UI.
+- A fixed-timestep simulation.
+- A suitable 2D collision implementation. Evaluate the existing code first; if no suitable implementation exists, choose a lightweight maintained option or implement a small, well-tested solver. Record the rationale.
+- Vite or an equivalent lightweight build tool if needed.
+- Static hosting with correct GitHub Pages base-path handling.
 
-Do not force a particular dependency if the repository already contains a sound implementation. Avoid unnecessary frameworks and large bundles.
+Keep these responsibilities independent:
 
-## 5. System architecture
+1. **Application/runtime lifecycle** — initialization, update, pause/resume, resize, cleanup.
+2. **Input** — touch pointers, virtual joysticks, buttons, keyboard fallback.
+3. **Simulation** — position, velocity, acceleration, gravity, thrust, collision, grounded state.
+4. **Character runtime** — skeleton, mesh deformation, animation state, facing.
+5. **Rendering** — Three.js scene, camera, character and platform visuals.
+6. **Scene data** — test floor, walls, platforms, spawn point, camera bounds.
+7. **Debugging** — collision outlines, bone display, velocity vectors, state readout.
 
-Keep the following responsibilities separate:
+Simulation state is authoritative. A Three.js object or animation must never become the source of truth for player physics.
 
-- **Game application:** menus, match lifecycle, settings, result screen.
-- **Engine core:** timing, scene lifecycle, entity/component or equivalent object model, event dispatch, asset loading.
-- **Rendering:** Three.js scene, camera, layers, visual effects, animation rendering.
-- **Simulation:** movement, gravity, thrust, collision, health, cooldowns, bot state.
-- **Input:** touch pointer tracking, virtual joysticks, buttons, keyboard fallback for development.
-- **Character runtime:** skeleton, mesh deformation, animation state, facing, attachment sockets.
-- **Gameplay systems:** match rules, teams or free-for-all configuration, bots, damage events, respawn if selected.
-- **UI:** responsive menus, HUD, pause and result overlays.
-- **Asset pipeline:** manifests, validation, loading, caching, version checks.
-- **Debug tools:** collision overlays, skeleton view, velocity vectors, performance counters.
+## 5. Shared engine ownership and editor integration
 
-Do not let rendering objects become the authoritative source of physics state. The simulation owns world position and velocity; rendering reflects simulation state.
+This repository is the canonical owner of the game runtime and shared engine implementation. The editor repository must consume the exact same engine implementation and asset contract.
 
-## 6. Coordinate system, camera, and world
+Provide a stable public entry point and explicit version information, for example:
 
-Use a consistent 2D coordinate system and document it. Define world units independently from screen pixels. Keep gameplay calculations resolution-independent.
+- Engine package/version.
+- Runtime API entry point.
+- Asset schema version.
+- Coordinate convention and world units.
+- Character, skeleton, mesh, animation, and platform-scene formats.
 
-Use an orthographic camera. The camera should follow the player smoothly without making controls feel delayed. Support arena bounds and camera limits. Avoid unnecessary post-processing and expensive full-screen effects on low-end devices.
+Prefer a pinned package version or a Git dependency pinned to an exact commit. Do not make the editor load an unpinned default branch at runtime. Do not copy the engine implementation into the editor. If a submodule or package arrangement is unreliable for the current hosting/build setup, choose another reproducible pinned integration and document it.
 
-Use separate render layers or equivalent ordering for background, terrain, characters, effects, and UI. UI must remain crisp and independent of world zoom.
+The game must still run independently if the editor is unavailable.
 
-## 7. Character runtime and skeletal animation
+## 6. World coordinates, camera, and platform test scene
 
-Characters are not flat sprite-sheet characters. The runtime must support mesh-based skeletal deformation.
+Use a documented coordinate convention. World units must be independent of screen pixels. Keep physics calculations resolution-independent.
 
-Required concepts:
+The test scene must be intentionally small and functional, not a full map:
 
-- A character root transform.
-- A bone hierarchy with stable bone IDs.
-- A deformable 2D mesh with vertices, triangles, UVs, and bone weights.
-- Texture atlas references and named atlas regions.
-- Bone transforms and parent-child relationships.
-- Skinning/weight data for mesh deformation.
-- Animation clips with keyed bone transforms, duration, loop settings, and interpolation.
-- Named animation states such as idle, run, jump/takeoff, rising, airborne, falling, landing, and action.
-- Attachment sockets for hand-held or character-mounted visual equipment.
-- A facing transform that mirrors the visual rig consistently while keeping the physics body and collision coordinate system stable.
-- Runtime validation for missing bones, invalid weights, missing textures, and invalid animation references.
+- A stable ground surface.
+- A few platforms at different heights.
+- Optional simple vertical boundaries.
+- A clear player spawn point.
+- Enough open space to test horizontal movement and aerial control.
+- Simple colors/materials with strong visual contrast.
+- No decorative environment systems that reduce mobile performance.
 
-The implementation should begin with a small working rig and sample character, but the data model must not block later IK, constraints, advanced weight painting, or more sophisticated rig editing.
+The camera follows the player smoothly while avoiding excessive lag. Clamp it to the test-scene bounds where appropriate. UI and touch controls must not scale with world zoom.
 
-### Facing and aiming
+Represent platforms as data-driven collision objects, not hard-coded special cases in the player controller.
 
-The character should face left or right according to the horizontal aim direction, with a documented dead zone to prevent rapid flipping around zero. Visual mirroring must also correctly mirror bone transforms and attachment sockets. Do not mirror the authoritative physics body.
+## 7. Player character runtime
 
-Vertical aiming may change upper-body pose while preserving the last stable horizontal facing direction. Choose and document a consistent rule.
+The player must use a mesh-based skeletal representation, not a single flat sprite as the final character architecture.
 
-## 8. Input model and mobile controls
+The runtime data model must support:
 
-Touchscreen is the primary input method.
+- Character root transform.
+- Stable bone IDs and parent-child hierarchy.
+- 2D mesh vertices, triangle indices, UV coordinates, and bone weights.
+- Texture atlas references and named regions.
+- Bone local transforms and evaluated world transforms.
+- Skinning/deformation of the mesh.
+- Animation clips with keyed bone transforms, duration, loop setting, and interpolation.
+- Runtime animation states such as idle, run, jump/takeoff, rising, airborne, falling, and landing.
+- A facing transform that mirrors the visual character consistently.
+- Validation for missing bones, invalid weights, invalid indices, and missing asset references.
 
-### 8.1 Required control layout
+Start with one modest sample rig and a small set of usable animations. Keep the data model extensible for later IK, constraints, and advanced weight painting, but do not build a large character editor inside the game runtime.
 
-For landscape gameplay, provide:
+### Facing and look direction
 
-- Left virtual joystick: horizontal movement and, if selected, jump direction.
-- Right virtual joystick: aim direction and aim magnitude.
-- A dedicated aerial-thrust button or clearly separated action control.
-- A primary action button for the prototype's fictional game interaction.
-- Optional jump button if jump is not integrated into the movement joystick.
-- Pause button.
+- The player should face left or right based on the horizontal input/look direction.
+- Add a dead zone so the character does not rapidly flip when the direction is near zero.
+- Mirror the visual rig consistently while keeping the physics body and collision shapes stable.
+- A vertical look direction may adjust the upper-body pose while preserving the last stable horizontal facing direction.
+- Document the exact rule and test both directions.
 
-Do not overload one ambiguous touch region with movement, aiming, thrust, and primary action. Controls must be configurable enough to adjust size, opacity, and screen-edge placement.
+## 8. Mobile touchscreen controls
 
-### 8.2 Joystick behavior
+Touch is the primary and required input method. The game must be playable without a physical controller.
 
-Each joystick must support:
+### Required control layout
 
-- Pointer/touch capture so a finger can move outside the initial contact area without losing control.
-- Independent pointer IDs for simultaneous multi-touch.
-- A dead zone and normalized output vector.
-- A visible thumb position and base.
-- Correct reset on pointer-up, pointer-cancel, focus loss, and page visibility changes.
-- Safe handling of browser gestures so gameplay input does not accidentally scroll or zoom the page.
-- Calibration for different aspect ratios and screen sizes.
+For landscape orientation:
 
-The right joystick supplies an aim vector and magnitude. A configurable threshold may gate an action, but aiming must remain available at lower magnitudes. A dedicated action button is preferred for predictable mobile play.
+- **Left virtual joystick:** horizontal movement.
+- **Right virtual joystick:** look/aim direction and magnitude. In this prototype it controls visual facing/pose only; it does not trigger combat or weapon actions.
+- **Jump button:** initiates a jump when the player is grounded or within the chosen input-buffer/coyote-time window.
+- **Aerial-thrust button:** applies upward thrust while held, subject to configured movement limits.
+- **Reset button:** returns the player to the spawn point and clears movement state.
+- **Optional pause control:** pauses simulation without losing the current scene.
 
-### 8.3 Mobile UX
+Do not combine movement, look direction, jump, and thrust into one ambiguous touch zone.
 
-- Use safe-area insets.
-- Keep important controls away from system navigation edges.
-- Avoid tiny buttons and dense text.
-- Provide a control calibration screen or an in-game layout preview.
-- Support touch and mouse simulation for development.
-- Prevent accidental text selection, context menus, and page scrolling during active play.
-- Handle orientation changes and resize events without losing match state.
-- Provide a visible pause path at all times.
+### Multi-touch and pointer requirements
 
-## 9. Movement and aerial physics
+- Left joystick, right joystick, and buttons must work simultaneously.
+- Track each active pointer by its pointer ID.
+- Use pointer capture where supported.
+- Moving a finger outside the original touch region must not drop the active input.
+- Reset input correctly on pointer-up, pointer-cancel, window blur, page visibility change, and orientation/viewport changes.
+- Prevent browser scrolling, text selection, context menus, and pinch-zoom gestures over the active gameplay surface where appropriate.
+- Use large touch targets with visible joystick base/thumb feedback.
+- Provide configurable dead zones, sensitivity, control size, opacity, and edge offsets.
+- Respect safe-area insets and keep controls clear of Android system navigation areas.
+- Handle touch and mouse through a shared pointer abstraction; mouse is only a fallback for testing.
 
-Movement must be physics-driven rather than animation-driven.
+### Input data contract
 
-The simulation should support:
+The input layer should publish normalized, frame-independent values, for example:
 
-- Horizontal acceleration and deceleration.
-- Ground friction and air drag.
+- `moveX`: horizontal movement in [-1, 1].
+- `moveY`: reserved for future use; do not require it for the current platform prototype.
+- `lookX`, `lookY`: normalized look vector.
+- `lookMagnitude`: joystick magnitude in [0, 1].
+- `jumpPressed`: one-shot press event.
+- `jumpHeld`: held state if useful.
+- `thrustHeld`: held state.
+- `resetPressed`: one-shot reset event.
+
+Separate one-shot events from continuous values. Do not infer a button press from a joystick magnitude unless explicitly configured.
+
+## 9. Player movement and aerial physics
+
+Movement must be physics-driven. Animation describes the movement; it does not move the player.
+
+Required simulation behavior:
+
+- Horizontal acceleration from movement input.
+- Ground deceleration/friction when movement input is released.
+- Tunable air control.
 - Gravity.
 - Jump impulse.
-- Aerial thrust with acceleration, fuel or energy budget if appropriate, and cooldown/heat rules if selected.
-- Horizontal air control.
-- Maximum velocity limits.
-- Ground and wall collision.
-- Stable landing detection.
-- Coyote time and input buffering if they improve responsiveness.
-- Consistent fixed-timestep simulation with render interpolation.
+- Held aerial thrust that applies acceleration.
+- Momentum persists after thrust is released; releasing thrust must not instantly cancel upward velocity.
+- Maximum horizontal and vertical speed limits.
+- Ground/platform collision.
+- Wall collision if boundaries are present.
+- Stable landing and grounded-state detection.
+- Optional coyote time and jump input buffering when they improve touchscreen responsiveness.
+- No frame-rate-dependent movement.
 
-Releasing thrust must not instantly cancel upward momentum. The character should continue moving according to velocity and gravity. The animation state follows the resulting physical state; it must never teleport the character to match an animation.
+Use a fixed timestep with an accumulator and render interpolation. Clamp large elapsed-time spikes after browser tab suspension. Use substeps or continuous collision methods where needed to prevent the player passing through thin platforms.
 
-Use a fixed simulation timestep and an accumulator. Clamp unusually large frame deltas after tab suspension. Prevent tunnelling where practical through continuous collision checks or substeps.
+The exact tuning values should be selected by the coding agent, exposed as configuration, and documented. Do not scatter movement constants through rendering code.
 
-### Animation-state relationship
+### Physics state
 
-The physics simulation determines whether the character is grounded, rising, near apex, falling, or landing. The animation controller selects the matching pose. Visual effects should follow actual thrust state, not merely whether the thrust button is being touched.
+The player simulation should expose at least:
 
-## 10. Arena, collision, and camera requirements
+- Position.
+- Velocity.
+- Acceleration.
+- Grounded state.
+- Current support platform ID, if grounded.
+- Rising/falling state.
+- Current movement input.
+- Current thrust state.
+- Facing direction.
+- Last stable spawn point.
 
-Create at least one complete test arena with:
+### Animation relationship
 
-- Ground and side boundaries.
-- Several platforms or obstacles.
-- Clear collision surfaces.
-- A readable background with parallax only if performance permits.
-- Spawn positions for player and bots.
-- A camera framing that keeps the active play area understandable.
+The simulation determines grounded, rising, near-apex, falling, and landing states. The animation controller selects the matching pose. The character must never be teleported or repositioned to match an animation.
 
-Separate these concepts:
+## 10. Collision model
 
-- **World collision:** movement against ground, walls, and platforms.
-- **Character hit regions:** gameplay overlap regions used by the fictional combat/action system.
-- **Visual rig:** bones and mesh deformation.
+Keep the following data separate:
 
-They must not share mutable geometry or become dependent on each other's editor representation.
+- **World collision:** player interaction with ground, walls, and platforms.
+- **Character visual mesh:** rendered/deformed character geometry.
+- **Skeleton:** bone hierarchy and transforms.
+- **Future gameplay hit regions:** not required for this prototype.
 
-Provide debug toggles for world collision shapes, character hit regions, skeleton bones, sockets, and velocity.
+The player collision body should be a stable simple shape independent of the rendered mesh. Platform collision should be defined in scene data. Provide debug rendering for collision bounds and contact points.
 
-## 11. Fictional gameplay interaction and match loop
+Acceptance cases must include:
 
-Implement a minimal but complete local match loop. The initial interaction system must remain stylized and fictional; do not model real-world weapon operation or real-world equipment specifications.
+- Landing on the top of a platform.
+- Moving off a platform edge.
+- Hitting the underside or side of a platform where supported.
+- Jumping repeatedly without accumulating incorrect vertical velocity.
+- Releasing thrust while rising and observing natural momentum/gravity behavior.
+- Resetting after the player falls outside the test area.
 
-Required gameplay architecture:
+## 11. Runtime screen and minimal UI
 
-- Input command to gameplay action separation.
-- Cooldowns and resource values where appropriate.
-- Clear hit/overlap feedback.
-- Health or another simple match-state value.
-- Bot state machine with idle, move, approach/avoid, aim/face, action, and recovery states.
-- Bot behavior that is readable and bounded; no need for advanced tactical simulation.
-- Match start, active, paused, completed, and result states.
-- Restart and return-to-menu behavior.
-- Deterministic handling of pause/resume and simulation time.
+Do not build the full game GUI now. The initial screen is a playable test environment.
 
-Keep gameplay values in data/configuration rather than scattering magic numbers through rendering code.
+Only include UI needed to operate and evaluate the prototype:
 
-## 12. UI and game screens
+- Touch controls.
+- A small pause/reset affordance if implemented.
+- Optional compact debug readout that can be hidden.
+- Clear loading/error feedback.
 
-Required screens:
+Do not add a full title/menu flow, inventory, settings hub, progression, match HUD, or decorative UI. Keep the application entry point simple: load the test scene and make the player controllable.
 
-1. Loading/initialization state.
-2. Title screen.
-3. Local practice or match setup screen.
-4. Active match HUD.
-5. Pause overlay.
-6. Match result screen.
-7. Settings screen for audio and touch-control layout.
+## 12. Asset structure and schema
 
-The active HUD should show only essential information: player status, match status, action readiness/cooldown, and pause. Keep it readable on a small phone display.
+Adapt to existing repository conventions, but keep stable IDs, versioned metadata, and relative asset paths.
 
-All buttons must work. Avoid placeholder buttons that do nothing.
+Suggested structure:
 
-## 13. Asset format and repository organization
-
-Use stable IDs and versioned JSON metadata. Paths must be relative to the asset package root. Keep character and equipment packages independent.
-
-Suggested structure (adapt to existing repository conventions):
-
-~~~
+```
 public/
   assets/
     manifest.json
     characters/
-      sample_character/
+      sample_player/
         character.json
         textures/
         mesh/
         skeleton/
         animations/
-        hit-regions/
-        attachments/
-    equipment/
-      sample_equipment/
-        equipment.json
-        textures/
-        mesh/
-        animations/
-        attachments/
-    arenas/
-      test_arena/
-        arena.json
-        textures/
-        collision/
-    effects/
-    audio/
+    scenes/
+      player_platform_test/
+        scene.json
+        collision.json
+        visuals/
 src/
   app/
   engine/
-  rendering/
-  simulation/
   input/
+  simulation/
+  physics/
+  rendering/
+  camera/
   characters/
-  gameplay/
-  ui/
+  animation/
+  scenes/
   assets/
   debug/
 tests/
 docs/
-~~~
+```
 
-The manifest must identify package IDs, schema versions, asset paths, dependencies, and compatibility. Runtime loading must validate required fields and show useful errors instead of silently failing.
+The manifest must declare asset IDs, schema versions, paths, and dependencies. Validate JSON, missing files, duplicate IDs, invalid mesh indices, missing bones, invalid weights, and unsupported schema versions. Errors must identify the asset and field.
 
-## 14. Shared engine contract with the editor
+Document:
 
-The editor repository must use the same engine runtime and asset schema as this game. The game repository is the canonical source for the engine API and schema.
+- World coordinate orientation and units.
+- Angle units and rotation direction.
+- Pivot conventions.
+- Bone transform composition.
+- Mesh vertex and skin-weight format.
+- Animation keyframe/interpolation format.
+- Scene/platform collision format.
+- Engine and asset schema versions.
 
-Preferred integration: expose the engine as a versioned package or stable public module from this repository; the editor should pin a known revision or package version rather than copy-pasting engine code. Avoid a Git submodule if it makes browser-based development or GitHub Pages deployment fragile; choose the simplest reliable approach and document it.
+## 13. Performance and reliability
 
-The editor must be able to load the same character/equipment packages, render them through the same runtime, and run the same simulation in its test workspace. Do not create an editor-only renderer that behaves differently from the game.
+Optimize for Android devices with limited CPU, GPU, and memory:
 
-Publish a clear compatibility contract covering:
-
-- Engine version.
-- Asset schema version.
-- Character and equipment package schema.
-- Skeleton, mesh, animation, socket, hit-region, and collision data.
-- Coordinate conventions and units.
-- Runtime loading and validation errors.
-
-## 15. Performance and reliability targets
-
-Target smooth and stable gameplay on Android devices with limited CPU, GPU, and memory.
-
-- Prefer low draw-call counts and shared materials.
-- Avoid unnecessary allocations in the main simulation loop.
+- Keep draw calls and material count low.
+- Avoid per-frame allocations in the simulation loop.
 - Reuse geometries and textures.
-- Use sensible texture dimensions and compressed assets where practical.
-- Avoid expensive real-time shadows and post-processing unless demonstrably affordable.
+- Avoid expensive post-processing and real-time shadows.
+- Use sensible texture dimensions.
 - Pause or reduce background work when the page is hidden.
-- Dispose GPU resources when unloading scenes or assets.
-- Provide a low-effects setting.
-- Track frame time, draw calls, active entities, and memory-sensitive asset counts in debug mode.
+- Dispose GPU resources correctly.
+- Keep UI rendering separate from world rendering.
+- Provide a low-effects fallback if needed.
+- Track frame time and basic runtime state in debug mode.
 
-The project should remain playable at a lower frame rate if necessary; simulation behavior must not become frame-rate dependent.
+A lower rendering frame rate must not change physics behavior.
 
-## 16. Testing and acceptance criteria
+## 14. Testing and acceptance criteria
 
-The prototype is acceptable only when all applicable checks pass:
+The prototype is complete only when:
 
-- The production build completes.
-- The deployed/static build loads without a development server.
-- The game starts on a mobile browser.
-- Touch input supports simultaneous left and right joystick use plus an action button.
-- Touch cancellation and orientation changes do not leave controls stuck.
-- The player can move, jump, aim, use aerial thrust, collide with the arena, and land.
-- Upward momentum persists naturally after thrust release.
-- Facing and visual attachments remain correct when aiming left and right.
-- Character mesh deformation follows the skeleton.
-- Animation states follow simulation state.
-- At least one bot participates in a local match.
-- The match can be paused, resumed, restarted, and completed.
-- No required UI control is inert.
-- Asset validation catches missing or malformed references.
-- No severe console errors occur during the normal match loop.
-- Performance is profiled on representative mobile settings; do not fabricate physical-device test results.
+1. The production build succeeds.
+2. The deployed static build loads from its configured base path.
+3. The game starts in the player-platform test scene.
+4. The player is visible and controllable.
+5. Left and right joysticks can be used simultaneously.
+6. Jump and thrust buttons work while either joystick is active.
+7. Pointer cancellation and focus loss never leave controls stuck.
+8. Orientation and viewport changes do not break input.
+9. The player accelerates, decelerates, jumps, rises, falls, and lands correctly.
+10. Upward momentum persists naturally after thrust release.
+11. The player collides reliably with the ground and platforms.
+12. The camera follows the player without affecting physics.
+13. Character mesh deformation follows the skeleton.
+14. Animation state follows actual simulation state.
+15. Facing works in both directions without mirroring physics collision.
+16. Reset returns the player to a valid spawn state.
+17. Debug collision and velocity views are useful.
+18. No severe console errors occur during normal play.
+19. Automated tests cover input normalization, physics behavior, collision, and state transitions.
+20. The README explains how to run, build, deploy, and test on an Android phone.
 
-## 17. Build, deployment, and documentation
+Do not claim physical-device validation unless it has actually been done. Provide a manual mobile test checklist when device testing is unavailable.
 
-Provide:
+## 15. Build, deployment, and final delivery
 
-- Clear install/build/preview commands.
-- A GitHub Actions workflow for validation and production build.
-- Static hosting compatibility, including correct base paths for GitHub Pages.
-- A README describing the game, controls, development commands, deployment, and known limitations.
-- A technical overview and asset-format documentation.
-- A short manual test checklist suitable for an Android phone.
+Provide a reproducible install/build/test workflow and a GitHub Actions workflow for validation and production build. Ensure static hosting works with the actual repository path.
 
-Do not add secrets or personal access tokens to the repository. Do not put credentials in client-side code.
+Update the README and relevant docs to describe the real implementation, controls, dependencies, asset format, engine API, build commands, deployment, and known limitations.
 
-## 18. Final delivery definition
-
-The work is complete when this repository contains a coherent, playable mobile-first Aureole Project prototype and its shared engine, not merely an architecture document or engine shell. The editor repository must be able to consume the same runtime and assets without duplicating their implementation.
-
-When a requirement cannot be fully implemented, state the exact limitation, provide the best working fallback, and ensure the remaining prototype still runs.
+The final delivery is a **working mobile touchscreen player-platform prototype powered by the shared Aureole runtime**. Do not stop after writing a plan, creating an engine scaffold, or making a visual mockup. Make the technical decisions needed to deliver the complete scoped prototype and document them.
