@@ -115,5 +115,6 @@ export class Renderer2D {
     this.quad.dispose(); this.solid.dispose(); this.oneway.dispose(); this.edge.dispose();
     this.lines.geometry.dispose(); this.lines.material.dispose();
     this.gl.dispose();
+    this.gl.forceContextLoss();
   }
 }
